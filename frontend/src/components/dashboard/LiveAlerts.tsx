@@ -98,7 +98,7 @@ export default function LiveAlerts() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="glass-card h-[450px] flex flex-col relative"
+        className="glass-card h-[510px] flex flex-col relative"
       >
         <div className="flex justify-between items-center mb-4">
           <div>
