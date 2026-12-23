@@ -24,7 +24,9 @@ const initialDistricts: District[] = [
   { id: 5, name: 'Tiruchirappalli', risk: 'Low', icuBeds: 50, water: 82, electricity: 88, emergency: 40, optimization: 95 },
   { id: 6, name: 'Tirunelveli', risk: 'Medium', icuBeds: 85, water: 70, electricity: 80, emergency: 35, optimization: 91 },
   { id: 7, name: 'Vellore', risk: 'High', icuBeds: 140, water: 40, electricity: 89, emergency: 85, optimization: 84 },
-  { id: 8, name: 'Erode', risk: 'Low', icuBeds: 30, water: 88, electricity: 94, emergency: 25, optimization: 98 }
+  { id: 8, name: 'Erode', risk: 'Low', icuBeds: 30, water: 88, electricity: 94, emergency: 25, optimization: 98 },
+  { id: 9, name: 'Cuddalore', risk: 'High', icuBeds: 110, water: 62, electricity: 76, emergency: 95, optimization: 79 },
+  { id: 10, name: 'Thoothukudi', risk: 'Medium', icuBeds: 75, water: 68, electricity: 84, emergency: 55, optimization: 87 }
 ];
 
 type SortField = 'name' | 'risk' | 'icuBeds' | 'water' | 'electricity' | 'emergency' | 'optimization';
