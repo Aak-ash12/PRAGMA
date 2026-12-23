@@ -58,7 +58,7 @@ function classifyCitySituation(
   updatedAt: string,
   isLiveApi: boolean
 ): LiveCityStatus {
-  const telemetry = `Temp ${tempC.toFixed(1)}°C | Rain ${rainMm.toFixed(1)}mm/h | Wind ${windKmh.toFixed(0)}km/h | RH ${humidityPct.toFixed(0)}% | AQI ${Math.round(aqi)}`;
+  const telemetry = `Temp ${tempC.toFixed(1)}°C | Rain ${rainMm.toFixed(1)}mm/h | Wind ${windKmh.toFixed(0)}km/h | RH ${humidityPct.toFixed(0)}% | AQI ${Math.round(aqi)} (PM2.5: ${pm25.toFixed(1)})`;
 
   let risk: 'High' | 'Medium' | 'Low' = 'Low';
   let initialColor = '#10B981';
@@ -67,63 +67,65 @@ function classifyCitySituation(
   let deployedMsg = 'Verified Safe: District infrastructure operating normally.';
   let scenario: 'flood' | 'disease' | 'power' | 'weather' | 'traffic' = 'weather';
 
-  // Priority 1: Severe rainfall / active flood trigger
-  if (rainMm >= 10 || weatherCode >= 65 || weatherCode === 95 || weatherCode === 96 || weatherCode === 99) {
+  // High-Severity Real-Time Triggers (Red / Rose / Flame Orange)
+  if (rainMm >= 8 || weatherCode >= 63 || weatherCode === 95 || weatherCode === 96 || weatherCode === 99) {
     risk = 'High';
     initialColor = '#EF4444';
     scenario = 'flood';
     problem = `Heavy Rain & Flood Inflow Risk (${rainMm.toFixed(1)} mm/h)`;
     solution = `Activate Storm Pumps & Open Floodgate Channels in ${city.name}`;
     deployedMsg = `Mitigated: High-capacity storm pumps & drainage teams deployed in ${city.name}.`;
-  } else if (windKmh >= 35) {
+  } else if (windKmh >= 30) {
     risk = 'High';
     initialColor = '#EC4899';
     scenario = 'weather';
     problem = `High Wind & Coastal Gale Hazard (${windKmh.toFixed(0)} km/h)`;
     solution = `Secure Power Feeders & Issue Marine/Cyclone Advisory in ${city.name}`;
     deployedMsg = `Mitigated: Coastal emergency patrols & feeder stabilizers active in ${city.name}.`;
-  } else if (tempC >= 36) {
+  } else if (tempC >= 35) {
     risk = 'High';
     initialColor = '#F97316';
     scenario = 'power';
     problem = `Extreme Heatwave & Power Grid Surge (${tempC.toFixed(1)}°C)`;
     solution = `Dispatch Solar/Hydro Peaking Power & Cooling Centers in ${city.name}`;
     deployedMsg = `Mitigated: Peaking grid reserves dispatched to stabilize ${city.name} substations.`;
-  } else if (aqi >= 150 || pm25 >= 55) {
+  } else if (pm25 >= 48) {
     risk = 'High';
     initialColor = '#EF4444';
     scenario = 'disease';
-    problem = `Severe Air Quality & Respiratory Risk (US AQI ${Math.round(aqi)})`;
-    solution = `Issue Health Advisory & Boost Pulmonary Ward Readiness in ${city.name}`;
-    deployedMsg = `Mitigated: Clean-air traffic diversions & hospital respiratory wards readied.`;
-  } else if (rainMm >= 1.0 || (weatherCode >= 51 && weatherCode <= 63) || humidityPct >= 86) {
+    problem = `Critical PM2.5 & Respiratory ICU Alert (PM2.5: ${pm25.toFixed(1)} | AQI ${Math.round(aqi)})`;
+    solution = `Ready Pulmonary Hospital Wards & Reroute Diesel Freight in ${city.name}`;
+    deployedMsg = `Mitigated: Respiratory reserve beds readied & emission curbs active in ${city.name}.`;
+  } else if (aqi >= 130) {
+    risk = 'High';
+    initialColor = '#EC4899';
+    scenario = 'traffic';
+    problem = `High Urban Smog & Corridor Congestion (US AQI ${Math.round(aqi)})`;
+    solution = `Enforce Smart Signal Flow & Dust Suppression in ${city.name}`;
+    deployedMsg = `Mitigated: Smart corridor rerouting & air-quality alerts active in ${city.name}.`;
+  }
+  // Medium Watch Triggers (Blue / Amber / Purple — distinct per hazard type)
+  else if (rainMm >= 0.5 || (weatherCode >= 51 && weatherCode <= 62) || humidityPct >= 85) {
     risk = 'Medium';
     initialColor = '#3B82F6';
     scenario = 'flood';
-    problem = `Active Wet Weather & Runoff Watch (${rainMm.toFixed(1)} mm/h | ${humidityPct.toFixed(0)}% RH)`;
+    problem = `Active Wet Weather & Surface Runoff Watch (WMO ${weatherCode} | ${humidityPct.toFixed(0)}% RH)`;
     solution = `Pre-stage Water Pumps & Clear Arterial Drains in ${city.name}`;
     deployedMsg = `Stabilized: Drainage teams positioned and waterlogging sensors clear.`;
-  } else if (aqi >= 90 || pm25 >= 30) {
-    risk = 'Medium';
-    initialColor = '#F59E0B';
-    scenario = 'traffic';
-    problem = `Elevated AQI & Particulate Load (AQI ${Math.round(aqi)} | PM2.5 ${pm25.toFixed(0)})`;
-    solution = `Optimize Signal Timing & Divert Heavy Freight in ${city.name}`;
-    deployedMsg = `Stabilized: Corridor emission controls & transit smoothing active.`;
-  } else if (tempC >= 31.5 || humidityPct <= 48) {
-    risk = 'Medium';
-    initialColor = '#F59E0B';
-    scenario = 'power';
-    problem = `Elevated Heat & Water/Power Demand (${tempC.toFixed(1)}°C | ${humidityPct.toFixed(0)}% RH)`;
-    solution = `Optimize Reservoir Distribution & Substation Load Balancing in ${city.name}`;
-    deployedMsg = `Stabilized: Water & substation feeder schedules balanced in ${city.name}.`;
-  } else if (windKmh >= 20) {
+  } else if (windKmh >= 16.5) {
     risk = 'Medium';
     initialColor = '#8B5CF6';
     scenario = 'weather';
-    problem = `Gusty Surface Winds & Transit Watch (${windKmh.toFixed(0)} km/h)`;
-    solution = `Monitor Coastal Arterials & Overhead Power Lines in ${city.name}`;
+    problem = `Elevated Surface Winds & Feeder Watch (${windKmh.toFixed(0)} km/h)`;
+    solution = `Monitor Coastal/Arterial Wind Loads & Grid Stability in ${city.name}`;
     deployedMsg = `Stabilized: Overhead grid inspection & transit monitoring active.`;
+  } else if (aqi >= 106 || tempC >= 31.5 || humidityPct <= 48) {
+    risk = 'Medium';
+    initialColor = '#F59E0B';
+    scenario = 'power';
+    problem = `Moderate AQI & Cooling/Water Watch (AQI ${Math.round(aqi)} | ${tempC.toFixed(1)}°C)`;
+    solution = `Balance Water Reserves & Substation Load in ${city.name}`;
+    deployedMsg = `Stabilized: Utility feeder schedules and emission advisories balanced.`;
   }
 
   return {
@@ -215,15 +217,14 @@ export async function fetchLiveTamilNaduCities(forceRefresh = false): Promise<Li
     cachedAt = now;
     return result;
   } catch (err) {
-    // Graceful fallback using time-varying local realistic baselines only when offline
     const minutePhase = (new Date().getMinutes() % 60) / 60;
     return TN_CITIES.map((city, idx) => {
       const tempC = 26.5 + ((idx * 1.1) % 6) + Math.sin(minutePhase * Math.PI * 2) * 1.2;
-      const humidityPct = 62 + ((idx * 5) % 26);
+      const humidityPct = 55 + ((idx * 5) % 28);
       const rainMm = idx === 8 ? 2.4 : 0.0;
       const windKmh = 10 + ((idx * 3) % 14);
-      const aqi = 55 + ((idx * 11) % 55);
-      const pm25 = aqi * 0.35;
+      const aqi = 75 + ((idx * 13) % 70);
+      const pm25 = aqi * 0.36;
       return classifyCitySituation(city, tempC, humidityPct, rainMm, windKmh, 1, aqi, pm25, timeLabel, false);
     });
   }
